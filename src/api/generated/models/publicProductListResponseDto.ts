@@ -8,8 +8,11 @@
 import type { PublicProductFacetsDto } from './publicProductFacetsDto';
 import type { PublicProductListItemDto } from './publicProductListItemDto';
 import type { PublicProductListResponseDtoSort } from './publicProductListResponseDtoSort';
+import type { PublicSearchMode } from './publicSearchMode';
 
 export interface PublicProductListResponseDto {
+  /** Actual contribution to the full filtered result set/order; missing means no AI claim. */
+  searchMode?: PublicSearchMode;
   items: PublicProductListItemDto[];
   page: number;
   pageSize: number;

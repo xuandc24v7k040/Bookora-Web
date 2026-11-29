@@ -149,7 +149,8 @@ export function useStorefrontRelatedProductsQuery(productId: MaybeRef<string>) {
       ).then((response) => response.data),
     enabled: computed(() => Boolean(unref(productId))),
     retry: 1,
-    staleTime: 60_000,
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }
 

@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Sparkles,
 } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
@@ -44,9 +45,11 @@ import ProductCategoryFilterTree from "@/features/storefront/components/ProductC
 import ProductFilterCheckbox from "@/features/storefront/components/ProductFilterCheckbox.vue";
 import { useProductFilters } from "@/features/storefront/composables/use-product-filters";
 import { storefrontErrorMessage } from "@/features/storefront/utils/storefront-error";
+import { useSearchRecognition } from "@/features/storefront/composables/use-search-recognition";
 
 const { params, view, update, toggleList, reset } = useProductFilters();
 const productsQuery = useStorefrontProductsQuery(params);
+const isHybrid = useSearchRecognition(params);
 const categoriesQuery = useStorefrontCategoriesQuery();
 const mobileFiltersOpen = ref(false);
 const priceError = ref("");
@@ -231,10 +234,10 @@ function filterItems(
           class="mb-4 rounded-xl border border-[var(--bookora-border)] bg-background p-4 sm:p-5"
         >
           <div
-            class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"
+            class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center"
           >
-            <div>
-              <h1 class="text-2xl font-bold text-[var(--bookora-green)]">
+            <div class="min-w-0">
+              <h1 class="text-2xl font-bold text-[var(--bookora-green)] [overflow-wrap:anywhere]">
                 {{
                   params.q
                     ? `Kết quả cho “${params.q}”`
@@ -244,8 +247,20 @@ function filterItems(
               <p class="text-sm text-[var(--bookora-muted)]">
                 {{ data?.totalItems ?? 0 }} sản phẩm
               </p>
+              <div v-if="isHybrid" data-search-recognition class="mt-2 text-sm">
+                <p
+                  class="flex items-center gap-1.5 font-semibold text-[var(--bookora-green)]"
+                >
+                  <Sparkles aria-hidden="true" class="size-4" /> Tìm kiếm thông
+                  minh
+                </p>
+                <p class="mt-0.5 text-[var(--bookora-muted)]">
+                  Kết hợp từ khóa và ngữ nghĩa để tìm sản phẩm phù hợp với nhu
+                  cầu của bạn.
+                </p>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 lg:flex-nowrap">
               <Sheet v-model:open="mobileFiltersOpen">
                 <SheetTrigger as-child
                   ><Button type="button" variant="outline" class="lg:hidden"
@@ -336,7 +351,7 @@ function filterItems(
                 </SheetContent>
               </Sheet>
               <Select :model-value="params.sort" @update:model-value="setSort"
-                ><SelectTrigger class="w-40" aria-label="Sắp xếp"
+                ><SelectTrigger class="w-40 shrink-0" aria-label="Sắp xếp"
                   ><SelectValue /></SelectTrigger
                 ><SelectContent
                   ><SelectItem v-if="params.q" value="relevance"
@@ -354,7 +369,7 @@ function filterItems(
               <Select
                 :model-value="String(params.pageSize)"
                 @update:model-value="setPageSize"
-                ><SelectTrigger class="w-32" aria-label="Số sản phẩm"
+                ><SelectTrigger class="w-32 shrink-0" aria-label="Số sản phẩm"
                   ><SelectValue /></SelectTrigger
                 ><SelectContent
                   ><SelectItem value="12">12 sản phẩm</SelectItem
@@ -364,7 +379,7 @@ function filterItems(
                   ></SelectContent
                 ></Select
               >
-              <div class="flex rounded-lg border">
+              <div class="flex shrink-0 rounded-lg border">
                 <Button
                   type="button"
                   size="icon"

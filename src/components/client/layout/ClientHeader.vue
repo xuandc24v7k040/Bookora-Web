@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { Heart, Search, ShoppingCart, UserRound, X } from "@lucide/vue";
+import {
+  Heart,
+  Search,
+  ShoppingCart,
+  UserRound,
+  X,
+  Sparkles,
+} from "@lucide/vue";
 import { onClickOutside } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
@@ -7,7 +14,7 @@ import type { LocationQueryRaw } from "vue-router";
 import { toast } from "vue-sonner";
 import type { PublicProductListItemDto } from "@/api/generated/models";
 import BranchSelector from "@/components/client/layout/BranchSelector.vue";
-import NotificationBell from '@/features/notifications/components/NotificationBell.vue';
+import NotificationBell from "@/features/notifications/components/NotificationBell.vue";
 import ClientBrand from "@/components/client/layout/ClientBrand.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +34,7 @@ import {
 import { useAuthStore } from "@/stores/auth.store";
 import { useStorefrontBranchStore } from "@/stores/storefront-branch.store";
 import { useCartQuery } from "@/features/cart/api/cart-api";
+import { useConfirmedHybrid } from "@/features/storefront/composables/use-search-recognition";
 
 interface HeaderLink {
   label: string;
@@ -74,6 +82,15 @@ const initialRouteQuery = Array.isArray(route.query.q)
   : route.query.q;
 const searchQuery = ref(
   typeof initialRouteQuery === "string" ? initialRouteQuery : "",
+);
+const confirmedHybrid = useConfirmedHybrid();
+const isHybrid = computed(
+  () =>
+    confirmedHybrid.value &&
+    normalizeSearchText(searchQuery.value) ===
+      normalizeSearchText(
+        typeof route.query.q === "string" ? route.query.q : "",
+      ),
 );
 const debouncedSearchQuery = ref(normalizeSearchText(searchQuery.value));
 const activeSearchTarget = ref<"desktop" | "mobile" | null>(null);
@@ -276,6 +293,12 @@ async function openCart(): Promise<void> {
           @submit.prevent="submitSearch()"
         >
           <label for="desktop-book-search" class="sr-only">Tìm kiếm sách</label>
+          <Sparkles
+            v-if="isHybrid"
+            data-search-ai-indicator
+            aria-hidden="true"
+            class="pointer-events-none absolute left-4 top-1/2 z-20 size-4 -translate-y-1/2 text-[var(--bookora-green)]"
+          />
           <Input
             id="desktop-book-search"
             v-model="searchQuery"
@@ -288,8 +311,9 @@ async function openCart(): Promise<void> {
                 ? `search-suggestion-${activeSuggestionIndex}`
                 : undefined
             "
-            placeholder="Bạn đang tìm sách gì?"
-            class="h-12 rounded-r-none border-[var(--bookora-border)] bg-background px-5 pr-11 shadow-none focus-visible:z-10 focus-visible:border-[var(--bookora-green)] focus-visible:ring-[var(--bookora-green)]/20"
+            placeholder="Tìm sản phẩm theo tên hoặc nhu cầu..."
+            :class="isHybrid ? 'pl-11' : 'pl-5'"
+            class="h-12 rounded-r-none border-[var(--bookora-border)] bg-background pr-11 shadow-none focus-visible:z-10 focus-visible:border-[var(--bookora-green)] focus-visible:ring-[var(--bookora-green)]/20"
             autocomplete="off"
             @focus="focusSearch('desktop')"
             @keydown="handleSearchKeydown"
@@ -393,9 +417,7 @@ async function openCart(): Promise<void> {
       </div>
 
       <div class="grid gap-3 py-3 lg:hidden">
-        <div
-          class="flex items-center gap-1 [&>a]:mr-auto"
-        >
+        <div class="flex items-center gap-1 [&>a]:mr-auto">
           <MobileCategorySheet
             :categories="categoriesQuery.data.value ?? []"
             :links="navigationLinks"
@@ -439,6 +461,12 @@ async function openCart(): Promise<void> {
           @submit.prevent="submitSearch()"
         >
           <label for="mobile-book-search" class="sr-only">Tìm kiếm sách</label>
+          <Sparkles
+            v-if="isHybrid"
+            data-search-ai-indicator
+            aria-hidden="true"
+            class="pointer-events-none absolute left-3 top-1/2 z-20 size-4 -translate-y-1/2 text-[var(--bookora-green)]"
+          />
           <Input
             id="mobile-book-search"
             v-model="searchQuery"
@@ -451,7 +479,8 @@ async function openCart(): Promise<void> {
                 ? `search-suggestion-${activeSuggestionIndex}`
                 : undefined
             "
-            placeholder="Bạn đang tìm sách gì?"
+            placeholder="Tìm theo tên hoặc nhu cầu..."
+            :class="isHybrid ? 'pl-9' : 'pl-3'"
             class="h-11 min-w-0 rounded-r-none border-[var(--bookora-border)] bg-background pr-10 shadow-none focus-visible:z-10 focus-visible:border-[var(--bookora-green)] focus-visible:ring-[var(--bookora-green)]/20"
             autocomplete="off"
             @focus="focusSearch('mobile')"
@@ -505,7 +534,7 @@ async function openCart(): Promise<void> {
 
         <nav
           aria-label="Điều hướng mua sắm"
-          class="flex min-w-0 flex-1 items-center justify-around gap-4"
+          class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2 xl:justify-around xl:gap-4"
         >
           <RouterLink
             v-for="link in navigationLinks"

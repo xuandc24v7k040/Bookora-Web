@@ -11,6 +11,11 @@ const authStore = useAuthStore()
 
 onMounted(() => {
   if (hasSessionHint()) void authStore.ensureBootstrapped()
+  else if (
+    authStore.status === 'unknown' &&
+    !authStore.isBootstrapping &&
+    !authStore.bootstrapError
+  ) authStore.setAnonymous()
 })
 </script>
 

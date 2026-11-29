@@ -17,6 +17,7 @@ import { setupApiInterceptors } from "@/services/api.service";
 import { setupInventorySync } from "@/features/storefront/state/inventory-sync-channel";
 import { useCartActions } from "@/features/cart/api/cart-api";
 import { setupCartSync } from "@/features/cart/state/cart-sync-channel";
+import { installRecommendationLifecycle } from '@/features/recommendations/recommendation-lifecycle';
 
 const app = createApp(App);
 const pinia = createPinia();
@@ -33,6 +34,7 @@ const stopInventorySync = setupInventorySync();
 const stopCartSync = setupCartSync(() => useCartActions().refresh());
 const stopOrderSync = installOrderRealtime(pinia, realtimeSession.connection);
 const stopSupportSync = useSupportStore(pinia).attach(realtimeSession.connection);
+const stopRecommendationSync = installRecommendationLifecycle(pinia, queryClient, realtimeSession.connection);
 
 useThemeStore(pinia).initTheme();
 
@@ -46,5 +48,6 @@ if (import.meta.hot) {
     stopCartSync();
     stopOrderSync();
     stopSupportSync();
+    stopRecommendationSync();
   });
 }

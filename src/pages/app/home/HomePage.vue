@@ -6,6 +6,7 @@ import HomeFlashSale from "@/features/flash-sales/components/HomeFlashSale.vue";
 import MemberPromotionCard from "@/components/client/home/MemberPromotionCard.vue";
 import UpcomingBooksSection from "@/components/client/home/UpcomingBooksSection.vue";
 import RecentlyViewedSection from "@/features/storefront/components/RecentlyViewedSection.vue";
+import PersonalizedSection from "@/features/recommendations/PersonalizedSection.vue";
 import { computed } from "vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,6 +57,7 @@ const categoryItems = computed(() => [
     <RecentlyViewedSection
       subtitle="Tiếp tục xem những sản phẩm bạn đã quan tâm"
     />
+    <PersonalizedSection />
 
     <div v-if="homeQuery.isPending.value" class="grid gap-5 xl:grid-cols-3">
       <Skeleton class="h-80 xl:col-span-2" /><Skeleton class="h-80" />

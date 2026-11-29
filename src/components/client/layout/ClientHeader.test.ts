@@ -107,7 +107,9 @@ describe("ClientHeader", () => {
 
     expect(wrapper.text()).toContain("BOOKORA");
     expect(
-      wrapper.find('input[placeholder="Bạn đang tìm sách gì?"]').exists(),
+      wrapper
+        .find('input[placeholder="Tìm sản phẩm theo tên hoặc nhu cầu..."]')
+        .exists(),
     ).toBe(true);
     expect(wrapper.text()).not.toContain("Tất cả danh mục");
     expect(wrapper.text()).toContain("Đăng nhập");

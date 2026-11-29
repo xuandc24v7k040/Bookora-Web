@@ -7,6 +7,7 @@ import { toast } from "vue-sonner";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth.store";
 import { queryClient } from "@/lib/query-client";
+import { recommendationKeys } from "@/features/recommendations/recommendation-keys";
 import { engagementKeys, setWishlist } from "../api/engagement-api";
 import { publishEngagementChange } from "../state/engagement-sync";
 import {
@@ -24,10 +25,7 @@ const auth = pinia ? useAuthStore(pinia) : null;
 const statusEnabled = computed(
   () => auth?.isAuthenticated === true && auth.user?.type === "CUSTOMER",
 );
-const wished = useWishlistStatus(
-  () => props.productId,
-  statusEnabled,
-);
+const wished = useWishlistStatus(() => props.productId, statusEnabled);
 const statusPending = useWishlistStatusPending(
   () => props.productId,
   statusEnabled,
@@ -42,6 +40,11 @@ const mutation = useMutation(
       return { previous };
     },
     onSuccess: (_data, next) => {
+      if (auth?.user?.type === "CUSTOMER") {
+        void queryClient.invalidateQueries({
+          queryKey: recommendationKeys.scope(`customer:${auth.user.id}`),
+        });
+      }
       void queryClient.invalidateQueries({ queryKey: engagementKeys.wishlist });
       void queryClient.invalidateQueries({
         queryKey: engagementKeys.dashboard,

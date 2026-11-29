@@ -4,6 +4,9 @@ import { mount, RouterLinkStub } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { describe, expect, it, vi } from "vitest";
 import HomePage from "@/pages/app/home/HomePage.vue";
+vi.mock("@/features/recommendations/PersonalizedSection.vue", () => ({
+  default: { template: '<section data-test="personalized" />' },
+}));
 vi.mock("@/features/flash-sales/components/HomeFlashSale.vue", () => ({
   default: { template: '<section data-test="flash-sale" />' },
 }));

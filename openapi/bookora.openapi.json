@@ -23124,6 +23124,174 @@
         ]
       }
     },
+    "/storefront/recommendations": {
+      "get": {
+        "operationId": "storefrontRecommendations",
+        "parameters": [
+          {
+            "name": "viewedIds",
+            "required": false,
+            "in": "query",
+            "description": "Product IDs viewed most recently first; duplicates are normalized after validation.",
+            "schema": {
+              "maxItems": 12,
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ulid",
+                "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tối đa 5 sản phẩm đủ liên quan; rỗng khi chưa sẵn sàng hoặc không đủ tín hiệu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tối đa 5 sản phẩm đủ liên quan; rỗng khi chưa sẵn sàng hoặc không đủ tín hiệu"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicProductListItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yêu cầu không hợp lệ hoặc dữ liệu validation không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Gợi ý theo sản phẩm đã xem, không đọc tín hiệu tài khoản",
+        "tags": [
+          "recommendations"
+        ],
+        "description": "Gợi ý theo sản phẩm đã xem, không đọc tín hiệu tài khoản"
+      }
+    },
+    "/account/recommendations": {
+      "get": {
+        "operationId": "customerRecommendations",
+        "parameters": [
+          {
+            "name": "viewedIds",
+            "required": false,
+            "in": "query",
+            "description": "Product IDs viewed most recently first; duplicates are normalized after validation.",
+            "schema": {
+              "maxItems": 12,
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ulid",
+                "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tối đa 5 sản phẩm công khai, không bao gồm lịch sử hoặc điểm cá nhân",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tối đa 5 sản phẩm công khai, không bao gồm lịch sử hoặc điểm cá nhân"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicProductListItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yêu cầu không hợp lệ hoặc dữ liệu validation không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cookie phiên đăng nhập không hợp lệ, hết hạn hoặc thiếu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "User không có quyền hoặc không thuộc phạm vi chi nhánh hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          }
+        ],
+        "summary": "Gợi ý riêng của khách hàng hiện tại",
+        "tags": [
+          "recommendations"
+        ],
+        "description": "Gợi ý riêng của khách hàng hiện tại"
+      }
+    },
     "/cart": {
       "get": {
         "operationId": "cartGet",
@@ -39523,6 +39691,14 @@
           "upcoming"
         ]
       },
+      "PublicSearchMode": {
+        "type": "string",
+        "enum": [
+          "KEYWORD",
+          "HYBRID"
+        ],
+        "description": "Actual contribution to the full filtered result set/order; missing means no AI claim."
+      },
       "PublicFacetItemDto": {
         "type": "object",
         "properties": {
@@ -39581,6 +39757,14 @@
       "PublicProductListResponseDto": {
         "type": "object",
         "properties": {
+          "searchMode": {
+            "description": "Actual contribution to the full filtered result set/order; missing means no AI claim.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicSearchMode"
+              }
+            ]
+          },
           "items": {
             "type": "array",
             "items": {

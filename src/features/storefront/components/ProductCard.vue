@@ -77,7 +77,7 @@ function formatPrice(price: number): string {
         class="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bookora-green)]"
       >
         <h3
-          class="line-clamp-2 text-sm font-semibold leading-5 text-[var(--bookora-ink)]"
+          class="line-clamp-2 text-sm font-semibold leading-5 text-[var(--bookora-ink)] transition-colors duration-200 group-hover:text-[var(--bookora-green)] group-focus-within:text-[var(--bookora-green)]"
           :class="view === 'grid' ? 'min-h-10' : 'text-base'"
         >
           {{ product.name }}
