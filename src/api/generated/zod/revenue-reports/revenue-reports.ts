@@ -9,6 +9,94 @@ import * as zod from 'zod';
 
 
 /**
+ * Doanh thu tiền hàng và Top 5 sản phẩm
+ * @summary Doanh thu tiền hàng và Top 5 sản phẩm
+ */
+export const revenueProductSummaryQueryPaymentMethodDefault = `ALL`;
+export const revenueProductSummaryQueryPageDefault = 1;
+
+export const revenueProductSummaryQueryLimitDefault = 10;
+export const revenueProductSummaryQueryLimitMax = 100;
+
+export const revenueProductSummaryQuerySortByDefault = `netRevenue`;
+export const revenueProductSummaryQuerySortOrderDefault = `desc`;
+
+export const RevenueProductSummaryQueryParams = zod.strictObject({
+  "preset": zod.enum(['7D', '30D', '90D']).optional(),
+  "from": zod.iso.date().optional(),
+  "to": zod.iso.date().optional(),
+  "paymentMethod": zod.enum(['ALL', 'COD', 'VNPAY']).default(revenueProductSummaryQueryPaymentMethodDefault),
+  "page": zod.number().min(1).default(revenueProductSummaryQueryPageDefault),
+  "limit": zod.number().min(1).max(revenueProductSummaryQueryLimitMax).default(revenueProductSummaryQueryLimitDefault),
+  "sortBy": zod.enum(['netRevenue', 'soldQuantity']).default(revenueProductSummaryQuerySortByDefault),
+  "sortOrder": zod.enum(['asc', 'desc']).default(revenueProductSummaryQuerySortOrderDefault)
+})
+
+export const RevenueProductSummaryHeader = zod.strictObject({
+  "X-Branch-Id": zod.ulid().optional().describe('ULID chi nhánh đang được chọn. Có thể bỏ qua với route Super Admin hoặc route hỗ trợ scope rộng.')
+})
+
+/**
+ * Doanh thu sản phẩm phân trang
+ * @summary Doanh thu sản phẩm phân trang
+ */
+export const revenueProductsQueryPaymentMethodDefault = `ALL`;
+export const revenueProductsQueryPageDefault = 1;
+
+export const revenueProductsQueryLimitDefault = 10;
+export const revenueProductsQueryLimitMax = 100;
+
+export const revenueProductsQuerySortByDefault = `netRevenue`;
+export const revenueProductsQuerySortOrderDefault = `desc`;
+
+export const RevenueProductsQueryParams = zod.strictObject({
+  "preset": zod.enum(['7D', '30D', '90D']).optional(),
+  "from": zod.iso.date().optional(),
+  "to": zod.iso.date().optional(),
+  "paymentMethod": zod.enum(['ALL', 'COD', 'VNPAY']).default(revenueProductsQueryPaymentMethodDefault),
+  "page": zod.number().min(1).default(revenueProductsQueryPageDefault),
+  "limit": zod.number().min(1).max(revenueProductsQueryLimitMax).default(revenueProductsQueryLimitDefault),
+  "sortBy": zod.enum(['netRevenue', 'soldQuantity']).default(revenueProductsQuerySortByDefault),
+  "sortOrder": zod.enum(['asc', 'desc']).default(revenueProductsQuerySortOrderDefault)
+})
+
+export const RevenueProductsHeader = zod.strictObject({
+  "X-Branch-Id": zod.ulid().optional().describe('ULID chi nhánh đang được chọn. Có thể bỏ qua với route Super Admin hoặc route hỗ trợ scope rộng.')
+})
+
+/**
+ * Doanh thu từng biến thể theo snapshot
+ * @summary Doanh thu từng biến thể theo snapshot
+ */
+export const RevenueProductVariantsParams = zod.strictObject({
+  "productKey": zod.string()
+})
+
+export const revenueProductVariantsQueryPaymentMethodDefault = `ALL`;
+export const revenueProductVariantsQueryPageDefault = 1;
+
+export const revenueProductVariantsQueryLimitDefault = 10;
+export const revenueProductVariantsQueryLimitMax = 100;
+
+export const revenueProductVariantsQuerySortByDefault = `netRevenue`;
+export const revenueProductVariantsQuerySortOrderDefault = `desc`;
+
+export const RevenueProductVariantsQueryParams = zod.strictObject({
+  "preset": zod.enum(['7D', '30D', '90D']).optional(),
+  "from": zod.iso.date().optional(),
+  "to": zod.iso.date().optional(),
+  "paymentMethod": zod.enum(['ALL', 'COD', 'VNPAY']).default(revenueProductVariantsQueryPaymentMethodDefault),
+  "page": zod.number().min(1).default(revenueProductVariantsQueryPageDefault),
+  "limit": zod.number().min(1).max(revenueProductVariantsQueryLimitMax).default(revenueProductVariantsQueryLimitDefault),
+  "sortBy": zod.enum(['netRevenue', 'soldQuantity']).default(revenueProductVariantsQuerySortByDefault),
+  "sortOrder": zod.enum(['asc', 'desc']).default(revenueProductVariantsQuerySortOrderDefault)
+})
+
+export const RevenueProductVariantsHeader = zod.strictObject({
+  "X-Branch-Id": zod.ulid().optional().describe('ULID chi nhánh đang được chọn. Có thể bỏ qua với route Super Admin hoặc route hỗ trợ scope rộng.')
+})
+
+/**
  * Tổng hợp doanh thu
  * @summary Tổng hợp doanh thu
  */

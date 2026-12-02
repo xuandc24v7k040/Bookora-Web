@@ -8,7 +8,16 @@ import {
   customerOrderConfirmReceived,
   customerOrderDetail,
   customerOrdersList,
+  customerOrderReorder,
 } from "@/api/generated/endpoints/customer-orders/customer-orders";
+import { BRANCH_HEADER_NAME } from "@/api/http/branch-scope";
+
+export async function reorderCustomerOrder(orderId: string, branchId: string) {
+  return (await customerOrderReorder(orderId, {
+    headers: { [BRANCH_HEADER_NAME]: branchId },
+    skipAuthRefresh: true,
+  })).data;
+}
 
 export async function listCustomerOrders(
   params: CustomerOrdersListParams,

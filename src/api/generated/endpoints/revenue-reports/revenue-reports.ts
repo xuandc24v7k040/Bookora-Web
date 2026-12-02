@@ -18,6 +18,7 @@ import type {
 } from '@tanstack/vue-query';
 
 import {
+  computed,
   unref
 } from 'vue';
 import type {
@@ -26,6 +27,12 @@ import type {
 
 import type {
   ErrorResponseDto,
+  RevenueProductSummary200,
+  RevenueProductSummaryParams,
+  RevenueProductVariants200,
+  RevenueProductVariantsParams,
+  RevenueProducts200,
+  RevenueProductsParams,
   RevenueReportBranches200,
   RevenueReportBranchesParams,
   RevenueReportExportParams,
@@ -42,6 +49,227 @@ import type { ErrorType } from '../../../mutator';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+
+/**
+ * Doanh thu tiền hàng và Top 5 sản phẩm
+ * @summary Doanh thu tiền hàng và Top 5 sản phẩm
+ */
+export const revenueProductSummary = (
+    params?: MaybeRef<RevenueProductSummaryParams>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      params = unref(params);
+
+      return customInstance<RevenueProductSummary200>(
+      {url: `/reports/revenue/products/summary`, method: 'GET',
+        params: unref(params), signal
+    },
+      options);
+    }
+
+
+
+
+export const getRevenueProductSummaryQueryKey = (params?: MaybeRef<RevenueProductSummaryParams>,) => {
+    return [
+    'reports','revenue','products','summary', ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRevenueProductSummaryQueryOptions = <TData = Awaited<ReturnType<typeof revenueProductSummary>>, TError = ErrorType<ErrorResponseDto>>(params?: MaybeRef<RevenueProductSummaryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof revenueProductSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  getRevenueProductSummaryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof revenueProductSummary>>> = ({ signal }) => revenueProductSummary(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof revenueProductSummary>>, TError, TData>
+}
+
+export type RevenueProductSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof revenueProductSummary>>>
+export type RevenueProductSummaryQueryError = ErrorType<ErrorResponseDto>
+
+
+/**
+ * @summary Doanh thu tiền hàng và Top 5 sản phẩm
+ */
+
+export function useRevenueProductSummary<TData = Awaited<ReturnType<typeof revenueProductSummary>>, TError = ErrorType<ErrorResponseDto>>(
+ params?: MaybeRef<RevenueProductSummaryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof revenueProductSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRevenueProductSummaryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
+/**
+ * Doanh thu sản phẩm phân trang
+ * @summary Doanh thu sản phẩm phân trang
+ */
+export const revenueProducts = (
+    params?: MaybeRef<RevenueProductsParams>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      params = unref(params);
+
+      return customInstance<RevenueProducts200>(
+      {url: `/reports/revenue/products`, method: 'GET',
+        params: unref(params), signal
+    },
+      options);
+    }
+
+
+
+
+export const getRevenueProductsQueryKey = (params?: MaybeRef<RevenueProductsParams>,) => {
+    return [
+    'reports','revenue','products', ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRevenueProductsQueryOptions = <TData = Awaited<ReturnType<typeof revenueProducts>>, TError = ErrorType<ErrorResponseDto>>(params?: MaybeRef<RevenueProductsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof revenueProducts>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  getRevenueProductsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof revenueProducts>>> = ({ signal }) => revenueProducts(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof revenueProducts>>, TError, TData>
+}
+
+export type RevenueProductsQueryResult = NonNullable<Awaited<ReturnType<typeof revenueProducts>>>
+export type RevenueProductsQueryError = ErrorType<ErrorResponseDto>
+
+
+/**
+ * @summary Doanh thu sản phẩm phân trang
+ */
+
+export function useRevenueProducts<TData = Awaited<ReturnType<typeof revenueProducts>>, TError = ErrorType<ErrorResponseDto>>(
+ params?: MaybeRef<RevenueProductsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof revenueProducts>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRevenueProductsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
+/**
+ * Doanh thu từng biến thể theo snapshot
+ * @summary Doanh thu từng biến thể theo snapshot
+ */
+export const revenueProductVariants = (
+    productKey: MaybeRef<string>,
+    params?: MaybeRef<RevenueProductVariantsParams>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      productKey = unref(productKey);
+params = unref(params);
+
+      return customInstance<RevenueProductVariants200>(
+      {url: `/reports/revenue/products/${productKey}/variants`, method: 'GET',
+        params: unref(params), signal
+    },
+      options);
+    }
+
+
+
+
+export const getRevenueProductVariantsQueryKey = (productKey: MaybeRef<string>,
+    params?: MaybeRef<RevenueProductVariantsParams>,) => {
+    return [
+    'reports','revenue','products',productKey,'variants', ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRevenueProductVariantsQueryOptions = <TData = Awaited<ReturnType<typeof revenueProductVariants>>, TError = ErrorType<ErrorResponseDto>>(productKey: MaybeRef<string>,
+    params?: MaybeRef<RevenueProductVariantsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof revenueProductVariants>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  getRevenueProductVariantsQueryKey(productKey,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof revenueProductVariants>>> = ({ signal }) => revenueProductVariants(productKey,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => unref(productKey) !== null && unref(productKey) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof revenueProductVariants>>, TError, TData>
+}
+
+export type RevenueProductVariantsQueryResult = NonNullable<Awaited<ReturnType<typeof revenueProductVariants>>>
+export type RevenueProductVariantsQueryError = ErrorType<ErrorResponseDto>
+
+
+/**
+ * @summary Doanh thu từng biến thể theo snapshot
+ */
+
+export function useRevenueProductVariants<TData = Awaited<ReturnType<typeof revenueProductVariants>>, TError = ErrorType<ErrorResponseDto>>(
+ productKey: MaybeRef<string>,
+    params?: MaybeRef<RevenueProductVariantsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof revenueProductVariants>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRevenueProductVariantsQueryOptions(productKey,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
 
 
 

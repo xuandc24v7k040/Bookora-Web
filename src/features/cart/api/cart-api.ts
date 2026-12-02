@@ -50,15 +50,19 @@ export function useCartActions() {
   async function sync(
     response: CartResponseDto,
     reason: CartSyncReason,
+    isCurrent: () => boolean = () => true,
   ): Promise<CartResponseDto> {
+    if (!isCurrent()) return response;
     ++cartRequestSequence;
     await queryClient.cancelQueries({ queryKey: cartQueryKey });
+    if (!isCurrent()) return response;
     queryClient.setQueryData(cartQueryKey, response);
     publishCartInvalidated(reason);
     return response;
   }
 
   return {
+    sync,
     add(payload: AddCartItemDto, reason: CartSyncReason = "ADD_ITEM") {
       return cartAddItem(payload, { branchScoped: true }).then((response) =>
         sync(response.data, reason),

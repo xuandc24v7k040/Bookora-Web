@@ -27,6 +27,7 @@ import {
 } from "@/features/orders/api/customer-orders-api";
 import { ORDER_LIST_QUERY_POLICY } from "@/features/orders/api/order-query-policy";
 import CustomerReceiptConfirmationAction from "@/features/orders/components/CustomerReceiptConfirmationAction.vue";
+import CustomerReorderAction from "@/features/orders/components/CustomerReorderAction.vue";
 import SupportOrderContact from '@/features/support/components/SupportOrderContact.vue';
 import {
   customerOrderStatusLabel,
@@ -322,6 +323,7 @@ async function changePage(page: number, replace = false): Promise<void> {
                           compact
                         />
                         <SupportOrderContact :order-id="order.id" class="w-full shrink-0 sm:w-auto" />
+                        <CustomerReorderAction v-if="order.status === 'COMPLETED'" :order="order" compact />
                         <Button
                           v-if="
                             order.status === 'COMPLETED' &&

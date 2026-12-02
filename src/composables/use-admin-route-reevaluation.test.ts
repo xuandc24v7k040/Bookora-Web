@@ -12,6 +12,9 @@ const replace = vi.fn().mockResolvedValue(undefined);
 const currentRoute = {
   value: {
     fullPath: "/branch-admin/staff",
+    path: "/branch-admin/staff",
+    query: {} as Record<string, string>,
+    hash: "",
     matched: [{ meta: { requiresAuth: true } }],
   },
 };
@@ -75,7 +78,23 @@ describe("admin route re-evaluation", () => {
     await nextTick();
     expect(replace).toHaveBeenCalledWith({
       path: "/branch-admin/staff",
+      query: {},
+      hash: "",
       force: true,
     });
+  });
+
+  it("preserves the report tab, date/payment filters and hash when branch selection changes", async () => {
+    const authStore = useAuthStore();
+    authStore.$patch({ status: "authenticated", user });
+    const branchStore = useBranchStore();
+    branchStore.initialize(user);
+    const original = currentRoute.value;
+    currentRoute.value = { ...original, path: "/branch-admin/reports/revenue", fullPath: "/branch-admin/reports/revenue?tab=products&preset=7D&paymentMethod=COD#products", query: { tab: "products", preset: "7D", paymentMethod: "COD" }, hash: "#products" };
+    useAdminRouteReevaluation();
+    branchStore.reset();
+    await nextTick();
+    expect(replace).toHaveBeenCalledWith({ path: "/branch-admin/reports/revenue", query: { tab: "products", preset: "7D", paymentMethod: "COD" }, hash: "#products", force: true });
+    currentRoute.value = original;
   });
 });

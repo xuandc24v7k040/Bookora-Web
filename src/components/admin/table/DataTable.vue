@@ -389,7 +389,7 @@ defineExpose({
       @reset-sticky-columns="clearStickyColumns"
       @reset-sticky-columns-to-defaults="resetStickyColumnsToDefaults"
     >
-      <template #left="{ table: t, selectedIds: ids, selectedRows, selectedCurrentPageRows: rows }">
+      <template v-if="$slots['toolbar-left']" #left="{ table: t, selectedIds: ids, selectedRows, selectedCurrentPageRows: rows }">
         <!-- Deprecated: selectedRows is a backward-compatible alias for selectedCurrentPageRows. -->
         <slot
           name="toolbar-left"
@@ -399,14 +399,14 @@ defineExpose({
           :selected-current-page-rows="rows"
         />
       </template>
-      <template #filters="{ table: t }">
+      <template v-if="$slots.filters" #filters="{ table: t }">
         <slot name="filters" :table="t" />
       </template>
-      <template #actions="{ table: t }">
+      <template v-if="$slots['toolbar-right'] || $slots.actions" #actions="{ table: t }">
         <slot name="toolbar-right" :table="t" />
         <slot name="actions" :table="t" />
       </template>
-      <template #bulk-actions="{ selectedRows, selectedCurrentPageRows: rows, selectedIds: ids }">
+      <template v-if="$slots['bulk-actions']" #bulk-actions="{ selectedRows, selectedCurrentPageRows: rows, selectedIds: ids }">
         <!-- Deprecated: selectedRows is a backward-compatible alias for selectedCurrentPageRows. -->
         <slot
           name="bulk-actions"

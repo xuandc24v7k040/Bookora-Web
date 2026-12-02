@@ -64,6 +64,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ProductRevenuePanel from "./ProductRevenuePanel.vue";
 import AnalyticsFilterBar from "@/features/analytics/AnalyticsFilterBar.vue";
 import { useAnalyticsDateFilter } from "./use-analytics-date-filter";
 import MetricCard from "@/features/analytics/MetricCard.vue";
@@ -94,6 +96,10 @@ type CompositionTooltipDatum = {
 
 const route = useRoute();
 const router = useRouter();
+const activeReportTab = computed({
+  get: () => route.query.tab === "products" ? "products" : "overview",
+  set: (tab: string) => { void router.replace({ query: { ...route.query, tab } }); },
+});
 const branchStore = useBranchStore();
 const { can } = useAdminPermissions();
 
@@ -139,6 +145,8 @@ const commonParams = computed<RevenueReportSummaryParams>(() => ({
   groupBy: groupBy.value,
   paymentMethod: paymentMethod.value,
 }));
+const productFilters = computed(() => ({ ...rangeParams.value, paymentMethod: paymentMethod.value }));
+const productContextKey = computed(() => JSON.stringify([branchId.value, productFilters.value]));
 const tableParams = computed<RevenueReportTableParams>(() => ({
   ...commonParams.value,
   page: page.value,
@@ -383,7 +391,7 @@ const completionRateLabel = computed(
 </script>
 
 <template>
-  <section class="space-y-4">
+  <section class="min-w-0 space-y-4">
     <header>
       <h1 class="text-2xl font-semibold tracking-tight">Báo cáo doanh thu</h1>
       <p class="mt-1 text-sm text-muted-foreground">
@@ -392,20 +400,37 @@ const completionRateLabel = computed(
       </p>
     </header>
 
+    <Tabs v-model="activeReportTab" class="min-w-0">
+      <div class="pb-4">
+        <TabsList
+          aria-label="Loại báo cáo doanh thu"
+          class="h-auto rounded-lg border bg-muted/40 p-1"
+        >
+          <TabsTrigger
+            value="overview"
+            class="h-8 cursor-pointer rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >Tổng quan</TabsTrigger>
+          <TabsTrigger
+            value="products"
+            class="h-8 cursor-pointer rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >Theo sản phẩm</TabsTrigger>
+        </TabsList>
+      </div>
+
     <div class="space-y-3 rounded-xl border bg-card p-3 shadow-sm">
       <AnalyticsFilterBar
         :preset="preset"
         :from="from"
         :to="to"
-        :busy="loading"
+        :busy="activeReportTab === 'overview' && loading"
         @preset-change="selectPreset"
         @custom-change="selectCustom"
       />
       <div class="flex flex-wrap items-center gap-2">
-        <label class="text-sm text-muted-foreground" for="revenue-group"
+        <label v-if="activeReportTab === 'overview'" class="text-sm text-muted-foreground" for="revenue-group"
           >Nhóm theo</label
         >
-        <Select v-model="groupBy">
+        <Select v-if="activeReportTab === 'overview'" v-model="groupBy">
           <SelectTrigger id="revenue-group" class="w-36">
             <SelectValue placeholder="Chọn cách nhóm" />
           </SelectTrigger>
@@ -429,7 +454,7 @@ const completionRateLabel = computed(
           </SelectContent>
         </Select>
         <Button
-          v-if="can(ADMIN_PERMISSIONS.REPORTS_EXPORT)"
+          v-if="activeReportTab === 'overview' && can(ADMIN_PERMISSIONS.REPORTS_EXPORT)"
           class="ml-auto"
           variant="outline"
           :disabled="exporting || !filtersValid"
@@ -445,6 +470,10 @@ const completionRateLabel = computed(
       </p>
     </div>
 
+    <TabsContent value="products" class="min-w-0">
+      <ProductRevenuePanel :key="productContextKey" :filters="productFilters" :branch-id="branchId" :valid="filtersValid" />
+    </TabsContent>
+    <TabsContent value="overview" class="min-w-0 space-y-4">
     <div v-if="loading" class="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
       <Skeleton v-for="item in 5" :key="item" class="h-28 rounded-xl" />
     </div>
@@ -923,5 +952,7 @@ const completionRateLabel = computed(
         </CardContent>
       </Card>
     </template>
+    </TabsContent>
+    </Tabs>
   </section>
 </template>

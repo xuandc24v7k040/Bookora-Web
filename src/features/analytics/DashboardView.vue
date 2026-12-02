@@ -32,6 +32,8 @@ import type {
 } from "@/api/generated/models";
 import { dashboardOverview } from "@/api/generated/endpoints/dashboard/dashboard";
 import { useBranchStore } from "@/stores/branch.store";
+import { useAdminPermissions } from "@/composables/use-admin-permissions";
+import { ADMIN_PERMISSIONS } from "@/authorization/admin-permissions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -88,6 +90,7 @@ const props = defineProps<{ mode: "system" | "branch" }>();
 const route = useRoute();
 const router = useRouter();
 const branchStore = useBranchStore();
+const { can } = useAdminPermissions();
 
 const { preset, from, to, selectPreset, selectCustom } = useAnalyticsDateFilter();
 const groupBy = ref<DashboardGroupBy>(
@@ -327,11 +330,17 @@ const selectPerformance = (
 };
 
 function viewAllProducts(): void {
+  if (!can(ADMIN_PERMISSIONS.REPORTS_REVENUE_READ)) return;
   void router.push({
     name:
       props.mode === "system"
-        ? "super-admin-products"
-        : "branch-admin-products",
+        ? "super-admin-revenue-report"
+        : "branch-admin-revenue-report",
+    query: {
+      tab: "products",
+      preset: preset.value,
+      ...(preset.value === "CUSTOM" ? { from: from.value, to: to.value } : {}),
+    },
   });
 }
 
@@ -793,6 +802,7 @@ function viewAllStock(): void {
               size="sm"
               class="h-auto shrink-0 cursor-pointer p-0 font-semibold text-blue-600 hover:text-blue-700"
               aria-label="Xem tất cả sản phẩm bán chạy"
+              v-if="can(ADMIN_PERMISSIONS.REPORTS_REVENUE_READ)"
               @click="viewAllProducts"
             >
               Xem tất cả

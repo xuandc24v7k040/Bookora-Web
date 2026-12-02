@@ -34,6 +34,7 @@ import type {
   CustomerOrderCancel200,
   CustomerOrderConfirmReceived200,
   CustomerOrderDetail200,
+  CustomerOrderReorder201,
   CustomerOrdersList200,
   CustomerOrdersListParams,
   ErrorResponseDto
@@ -48,6 +49,68 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
+ * Mua lại đơn hàng đã hoàn tất tại chi nhánh hiện tại
+ * @summary Mua lại đơn hàng đã hoàn tất tại chi nhánh hiện tại
+ */
+export const customerOrderReorder = (
+    orderId: MaybeRef<string>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      orderId = unref(orderId);
+
+      return customInstance<CustomerOrderReorder201>(
+      {url: `/customer/orders/${orderId}/reorder`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+export const getCustomerOrderReorderMutationOptions = <TError = ErrorType<ErrorResponseDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customerOrderReorder>>, TError,{orderId: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof customerOrderReorder>>, TError,{orderId: string}, TContext> => {
+
+const mutationKey = ['customerOrderReorder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customerOrderReorder>>, {orderId: string}> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  customerOrderReorder(orderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomerOrderReorderMutationResult = NonNullable<Awaited<ReturnType<typeof customerOrderReorder>>>
+
+    export type CustomerOrderReorderMutationError = ErrorType<ErrorResponseDto>
+
+    /**
+ * @summary Mua lại đơn hàng đã hoàn tất tại chi nhánh hiện tại
+ */
+export const useCustomerOrderReorder = <TError = ErrorType<ErrorResponseDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customerOrderReorder>>, TError,{orderId: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof customerOrderReorder>>,
+        TError,
+        {orderId: string},
+        TContext
+      > => {
+      return useMutation(getCustomerOrderReorderMutationOptions(options), queryClient);
+    }
+    /**
  * Đơn của tôi
  * @summary Đơn của tôi
  */

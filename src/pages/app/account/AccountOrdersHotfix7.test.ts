@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+vi.mock("@/features/orders/components/CustomerReorderAction.vue", () => ({ default: { template: '<div />' } }));
 
 import { flushPromises, mount } from "@vue/test-utils";
 import { computed, reactive, ref } from "vue";

@@ -9,6 +9,19 @@ import * as zod from 'zod';
 
 
 /**
+ * Mua lại đơn hàng đã hoàn tất tại chi nhánh hiện tại
+ * @summary Mua lại đơn hàng đã hoàn tất tại chi nhánh hiện tại
+ */
+export const CustomerOrderReorderParams = zod.strictObject({
+  "orderId": zod.string()
+})
+
+export const CustomerOrderReorderHeader = zod.strictObject({
+  "x-branch-id": zod.string(),
+  "X-Branch-Id": zod.ulid().describe('ULID chi nhánh đang được chọn. Bắt buộc với route cần selected branch.')
+})
+
+/**
  * Đơn của tôi
  * @summary Đơn của tôi
  */

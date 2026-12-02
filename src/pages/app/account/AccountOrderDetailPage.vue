@@ -22,6 +22,7 @@ import {
   getCustomerOrder,
 } from "@/features/orders/api/customer-orders-api";
 import CustomerReceiptConfirmationAction from "@/features/orders/components/CustomerReceiptConfirmationAction.vue";
+import CustomerReorderAction from "@/features/orders/components/CustomerReorderAction.vue";
 import SupportOrderContact from "@/features/support/components/SupportOrderContact.vue";
 import { ORDER_DETAIL_QUERY_POLICY } from "@/features/orders/api/order-query-policy";
 import {
@@ -330,7 +331,12 @@ const money = new Intl.NumberFormat("vi-VN");
         v-if="orderQuery.data.value.allowedActions.confirmReceived"
         :order-id="orderQuery.data.value.id"
       />
-      <SupportOrderContact :order-id="orderQuery.data.value.id" />
+      <div class="flex items-start gap-3">
+        <SupportOrderContact :order-id="orderQuery.data.value.id" />
+        <div v-if="orderQuery.data.value.status === 'COMPLETED'" class="min-w-0">
+          <CustomerReorderAction :order="orderQuery.data.value" compact />
+        </div>
+      </div>
       <ReviewFormDialog
         v-model:open="reviewDialogOpen"
         :opportunity="selectedOpportunity"

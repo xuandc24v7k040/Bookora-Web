@@ -27003,6 +27003,115 @@
         "description": "Đối soát một attempt qua VNPAY QueryDR"
       }
     },
+    "/customer/orders/{orderId}/reorder": {
+      "post": {
+        "operationId": "customerOrderReorder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Branch-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "ulid",
+              "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+              "minLength": 26,
+              "maxLength": 26,
+              "example": "01JY7M9M9Z4Y7Y7K7QZJ9Y4S4T"
+            },
+            "description": "ULID chi nhánh đang được chọn. Bắt buộc với route cần selected branch."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Kết quả mua lại từng dòng và giỏ hàng hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 201
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Kết quả mua lại từng dòng và giỏ hàng hiện tại."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ReorderResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yêu cầu không hợp lệ hoặc dữ liệu validation không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cookie phiên đăng nhập không hợp lệ, hết hạn hoặc thiếu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "User không có quyền hoặc không thuộc phạm vi chi nhánh hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": [],
+            "csrfCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Mua lại đơn hàng đã hoàn tất tại chi nhánh hiện tại",
+        "tags": [
+          "customer-orders"
+        ],
+        "description": "Mua lại đơn hàng đã hoàn tất tại chi nhánh hiện tại"
+      }
+    },
     "/customer/orders": {
       "get": {
         "operationId": "customerOrdersList",
@@ -30463,6 +30572,544 @@
           "dashboard"
         ],
         "description": "Lấy dữ liệu Dashboard theo phạm vi được phân quyền"
+      }
+    },
+    "/reports/revenue/products/summary": {
+      "get": {
+        "operationId": "revenueProductSummary",
+        "parameters": [
+          {
+            "name": "X-Branch-Id",
+            "in": "header",
+            "description": "ULID chi nhánh đang được chọn. Có thể bỏ qua với route Super Admin hoặc route hỗ trợ scope rộng.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "ulid",
+              "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+              "minLength": 26,
+              "maxLength": 26,
+              "example": "01JY7M9M9Z4Y7Y7K7QZJ9Y4S4T"
+            }
+          },
+          {
+            "name": "preset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7D",
+                "30D",
+                "90D"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "ALL",
+              "type": "string",
+              "enum": [
+                "ALL",
+                "COD",
+                "VNPAY"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "netRevenue",
+              "type": "string",
+              "enum": [
+                "netRevenue",
+                "soldQuantity"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tổng hợp sản phẩm cùng phạm vi và bộ lọc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tổng hợp sản phẩm cùng phạm vi và bộ lọc."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ProductRevenueSummaryDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          }
+        ],
+        "summary": "Doanh thu tiền hàng và Top 5 sản phẩm",
+        "tags": [
+          "revenue-reports"
+        ],
+        "description": "Doanh thu tiền hàng và Top 5 sản phẩm"
+      }
+    },
+    "/reports/revenue/products": {
+      "get": {
+        "operationId": "revenueProducts",
+        "parameters": [
+          {
+            "name": "X-Branch-Id",
+            "in": "header",
+            "description": "ULID chi nhánh đang được chọn. Có thể bỏ qua với route Super Admin hoặc route hỗ trợ scope rộng.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "ulid",
+              "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+              "minLength": 26,
+              "maxLength": 26,
+              "example": "01JY7M9M9Z4Y7Y7K7QZJ9Y4S4T"
+            }
+          },
+          {
+            "name": "preset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7D",
+                "30D",
+                "90D"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "ALL",
+              "type": "string",
+              "enum": [
+                "ALL",
+                "COD",
+                "VNPAY"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "netRevenue",
+              "type": "string",
+              "enum": [
+                "netRevenue",
+                "soldQuantity"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Doanh thu sản phẩm phân trang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Doanh thu sản phẩm phân trang"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProductRevenueRowDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "total",
+                        "page",
+                        "lastPage",
+                        "limit",
+                        "hasNextPage",
+                        "hasPreviousPage"
+                      ],
+                      "properties": {
+                        "total": {
+                          "type": "number",
+                          "example": 42
+                        },
+                        "page": {
+                          "type": "number",
+                          "example": 1
+                        },
+                        "lastPage": {
+                          "type": "number",
+                          "example": 5
+                        },
+                        "limit": {
+                          "type": "number",
+                          "example": 10
+                        },
+                        "hasNextPage": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "hasPreviousPage": {
+                          "type": "boolean",
+                          "example": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          }
+        ],
+        "summary": "Doanh thu sản phẩm phân trang",
+        "tags": [
+          "revenue-reports"
+        ],
+        "description": "Doanh thu sản phẩm phân trang"
+      }
+    },
+    "/reports/revenue/products/{productKey}/variants": {
+      "get": {
+        "operationId": "revenueProductVariants",
+        "parameters": [
+          {
+            "name": "X-Branch-Id",
+            "in": "header",
+            "description": "ULID chi nhánh đang được chọn. Có thể bỏ qua với route Super Admin hoặc route hỗ trợ scope rộng.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "ulid",
+              "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+              "minLength": 26,
+              "maxLength": 26,
+              "example": "01JY7M9M9Z4Y7Y7K7QZJ9Y4S4T"
+            }
+          },
+          {
+            "name": "preset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7D",
+                "30D",
+                "90D"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "ALL",
+              "type": "string",
+              "enum": [
+                "ALL",
+                "COD",
+                "VNPAY"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "netRevenue",
+              "type": "string",
+              "enum": [
+                "netRevenue",
+                "soldQuantity"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "productKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Doanh thu biến thể trong cùng bộ lọc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Doanh thu biến thể trong cùng bộ lọc."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VariantRevenueResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          }
+        ],
+        "summary": "Doanh thu từng biến thể theo snapshot",
+        "tags": [
+          "revenue-reports"
+        ],
+        "description": "Doanh thu từng biến thể theo snapshot"
       }
     },
     "/reports/revenue/summary": {
@@ -42666,6 +43313,71 @@
         "type": "object",
         "properties": {}
       },
+      "ReorderLineDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "nullable": true,
+            "format": "ulid",
+            "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+            "minLength": 26,
+            "maxLength": 26,
+            "example": "01JY7M9M9Z4Y7Y7K7QZJ9Y4S4T"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "variantLabel": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "variantId",
+          "productName",
+          "variantLabel",
+          "quantity",
+          "reason"
+        ]
+      },
+      "ReorderResponseDto": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReorderLineDto"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReorderLineDto"
+            }
+          },
+          "cart": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "added",
+          "skipped",
+          "cart"
+        ]
+      },
       "CustomerOrderReceiptConfirmationDto": {
         "type": "object",
         "properties": {
@@ -45040,6 +45752,150 @@
           "paymentMethods",
           "topProducts",
           "lowStock"
+        ]
+      },
+      "ProductRevenueRowDto": {
+        "type": "object",
+        "properties": {
+          "soldQuantity": {
+            "type": "number"
+          },
+          "grossRevenue": {
+            "type": "number"
+          },
+          "productDiscount": {
+            "type": "number"
+          },
+          "merchandiseBeforeCoupon": {
+            "type": "number"
+          },
+          "allocatedCoupon": {
+            "type": "number"
+          },
+          "netRevenue": {
+            "type": "number"
+          },
+          "productKey": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "nullable": true,
+            "format": "ulid",
+            "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+            "minLength": 26,
+            "maxLength": 26,
+            "example": "01JY7M9M9Z4Y7Y7K7QZJ9Y4S4T"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "revenueShare": {
+            "type": "number",
+            "description": "Tỷ trọng phần trăm trên toàn bộ doanh thu tiền hàng cùng bộ lọc."
+          }
+        },
+        "required": [
+          "soldQuantity",
+          "grossRevenue",
+          "productDiscount",
+          "merchandiseBeforeCoupon",
+          "allocatedCoupon",
+          "netRevenue",
+          "productKey",
+          "productId",
+          "productName",
+          "imageUrl",
+          "revenueShare"
+        ]
+      },
+      "ProductRevenueSummaryDto": {
+        "type": "object",
+        "properties": {
+          "merchandiseRevenue": {
+            "type": "number"
+          },
+          "soldQuantity": {
+            "type": "number"
+          },
+          "topProducts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductRevenueRowDto"
+            }
+          }
+        },
+        "required": [
+          "merchandiseRevenue",
+          "soldQuantity",
+          "topProducts"
+        ]
+      },
+      "VariantRevenueRowDto": {
+        "type": "object",
+        "properties": {
+          "soldQuantity": {
+            "type": "number"
+          },
+          "grossRevenue": {
+            "type": "number"
+          },
+          "productDiscount": {
+            "type": "number"
+          },
+          "merchandiseBeforeCoupon": {
+            "type": "number"
+          },
+          "allocatedCoupon": {
+            "type": "number"
+          },
+          "netRevenue": {
+            "type": "number"
+          },
+          "variantKey": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string",
+            "nullable": true,
+            "format": "ulid",
+            "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+            "minLength": 26,
+            "maxLength": 26,
+            "example": "01JY7M9M9Z4Y7Y7K7QZJ9Y4S4T"
+          },
+          "variantLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "soldQuantity",
+          "grossRevenue",
+          "productDiscount",
+          "merchandiseBeforeCoupon",
+          "allocatedCoupon",
+          "netRevenue",
+          "variantKey",
+          "variantId",
+          "variantLabel"
+        ]
+      },
+      "VariantRevenueResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantRevenueRowDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "RevenueBranchDto": {

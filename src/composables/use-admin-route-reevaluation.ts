@@ -18,7 +18,12 @@ export function useAdminRouteReevaluation(): void {
     () => {
       const currentRoute = router.currentRoute.value
       if (!currentRoute.matched.some((record) => record.meta.requiresAuth)) return
-      void router.replace({ path: currentRoute.fullPath, force: true })
+      void router.replace({
+        path: currentRoute.path,
+        query: currentRoute.query,
+        hash: currentRoute.hash,
+        force: true,
+      })
     },
     { flush: 'post' },
   )

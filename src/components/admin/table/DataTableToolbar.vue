@@ -95,7 +95,10 @@ if (import.meta.env.DEV) {
 
 <template>
   <div class="min-w-0 max-w-full space-y-3">
-    <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      v-if="globalSearch?.columnIds.length || searchableColumns.length || config?.enableColumnVisibility !== false || $slots.left || $slots.actions"
+      class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+    >
       <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <slot
           name="left"
